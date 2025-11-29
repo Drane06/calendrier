@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendrier de l'Avent : Les Bonnes Pratiques IA</title>
+    
+    <!-- Importation des polices Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Roboto+Mono:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CONFIGURATION GLOBALE & VARIABLES --- */
+        :root {
+            --bg-color: #2c3e50; 
+            --stamp-bg: #c0392b; /* Rouge plus profond */
+            --stamp-bg-alt: #27ae60; /* Vert Sapin */
+            --stamp-bg-white: #f8f9fa; /* Blanc cassé */
+            --paper-color: #f3e5ab; /* Couleur parchemin */
+            --text-color: #2c3e50;
+            --gold: #f1c40f;
+            --title-red: #e74c3c;
+            --reco-bg: #e8f6f3; /* Fond vert très clair pour la reco */
+            --reco-border: #1abc9c;
+            --fail-color: #e74c3c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='30' fill='rgba(255, 255, 255, 0.15)'%3E❄%3C/text%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #4b79a1, #283e51);
+            
+            background-size: 60px 60px, 100% 100%;
+            background-attachment: scroll, fixed;
+            background-repeat: repeat, no-repeat;
+            
+            font-family: 'Special Elite', cursive;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        header {
+            text-align: center;
+            margin: 30px 0 20px 0;
+            font-family: 'Mountains of Christmas', cursive;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin: 0;
+            color: var(--title-red);
+            text-shadow: 2px 2px 0px #000, -1px -1px 0 #000; 
+            line-height: 1.2;
+            padding: 0 10px;
+        }
+
+        p.subtitle {
+            font-size: 2.5rem; 
+            font-weight: 700;
+            opacity: 1;
+            margin-top: 10px;
+            color: #ecf0f1;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* --- 2. LA MISE EN PAGE : CSS GRID --- */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            width: 95%;
+            padding: 15px;
+            margin-bottom: 30px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* --- 3. CONTENEUR DE LA CARTE --- */
+        .day-scene {
+            background-color: transparent;
+            width: 100%;
+            aspect-ratio: 1 / 0.85; 
+            perspective: 1000px; 
+            cursor: pointer;
+        }
+
+        .day-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .day-scene.flipped .day-card {
+            transform: rotateY(180deg);
+        }
+        
+        .day-scene.locked:active {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- 4. DESIGN DES CASES (FACE AVANT) --- */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            border-radius: 12px;
+        }
+
+        .card-front {
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        /* Couleurs alternées */
+        .day-scene:nth-child(3n+1) .card-front { background-color: var(--stamp-bg); color: white; }
+        .day-scene:nth-child(3n+2) .card-front { background-color: var(--stamp-bg-alt); color: white; }
+        .day-scene:nth-child(3n+3) .card-front { 
+            background-color: var(--stamp-bg-white); 
+            color: var(--stamp-bg); 
+            border: 2px solid var(--stamp-bg); 
+        }
+
+        .stamp-inner {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .day-number {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 4rem; 
+            font-weight: 700;
+            line-height: 1;
+        }
+        
+        .month-label {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* --- 5. FACE ARRIÈRE (QUIZZ) --- */
+        .card-back {
+            background-color: var(--paper-color);
+            color: var(--text-color);
+            transform: rotateY(180deg);
+            padding: 8px;
+            box-sizing: border-box;
+            border: 4px solid white; 
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto; 
+            scrollbar-width: thin;
+        }
+
+        .riddle-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            line-height: 1.3;
+            padding-bottom: 2px;
+        }
+        
+        .riddle-text {
+            text-align: center;
+            font-style: italic;
+            margin: 4px 0;
+            font-weight: 600;
+        }
+
+        /* --- Zone de réponse --- */
+        .answer-area {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 4px;
+            width: 100%;
+            margin-bottom: 2px;
+        }
+
+        .answer-input {
+            padding: 4px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            text-align: center;
+            width: 90%;
+            align-self: center;
+            outline: none;
+        }
+
+        .answer-input:focus {
+            border-color: var(--stamp-bg-alt);
+        }
+        
+        .answer-input.error {
+            border-color: red;
+            background-color: #ffe6e6;
+            animation: shake 0.3s;
+        }
+
+        .check-btn {
+            background: var(--stamp-bg);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.75rem;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .check-btn:hover {
+            background: #c0392b;
+        }
+
+        /* --- Récompense & Recommandation --- */
+        .success-container {
+            display: none; /* Caché par défaut */
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .gift-icon {
+            font-size: 1.5rem;
+            margin: 2px 0;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-3px); }
+        }
+
+        .fail-text {
+            color: var(--fail-color);
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin: 5px 0;
+        }
+
+        .recommendation-box {
+            background-color: var(--reco-bg);
+            border: 1px solid var(--reco-border);
+            border-radius: 6px;
+            padding: 6px;
+            margin-top: 2px;
+            font-size: 0.75rem;
+            text-align: left;
+            color: #2c3e50;
+            width: 100%;
+            box-sizing: border-box;
+            line-height: 1.2;
+        }
+
+        .reco-title {
+            font-weight: bold;
+            color: var(--reco-border);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        /* --- SECTION PROFIL FINAL --- */
+        .profile-btn-container {
+            text-align: center;
+            margin: 20px 0;
+            z-index: 10;
+        }
+
+        .profile-btn {
+            background-color: var(--gold);
+            color: var(--text-color);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Mountains of Christmas', cursive;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #c29d0b;
+            transition: transform 0.2s;
+            text-transform: uppercase;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            background-color: #fce38a;
+        }
+
+        .profile-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #c29d0b;
+        }
+
+        .final-result-section {
+            display: none;
+            max-width: 800px;
+            width: 90%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 50px;
+            border: 4px solid var(--stamp-bg);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            z-index: 20;
+            animation: popUp 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .profile-title {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.5rem;
+            color: var(--stamp-bg);
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            font-family: 'Special Elite', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--stamp-bg-alt);
+        }
+
+        .profile-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .final-recommendation {
+            background-color: var(--stamp-bg);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 20px;
+            border: 2px dashed white;
+        }
+
+        /* --- Emoji Flottants --- */
+        .floating-emoji {
+            position: fixed;
+            top: -50px;
+            z-index: 1;
+            pointer-events: none;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg) translateX(20px); opacity: 0.7; }
+        }
+
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            border-radius: 5px;
+            color: #ddd;
+            font-family: sans-serif;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>L'IA & Toi : Les Bonnes Pratiques</h1>
+        <p class="subtitle">🎁 Calendrier de l'Avent 🎁</p>
+    </header>
+
+    <div class="calendar-grid" id="calendar">
+        <!-- Les cases sont générées par JS -->
+    </div>
+
+    <!-- BOUTON ET SECTION BILAN -->
+    <div class="profile-btn-container">
+        <button class="profile-btn" onclick="showFinalProfile()">🎁 Découvrir mon profil IA 🎁</button>
+    </div>
+
+    <div id="final-profile" class="final-result-section">
+        <!-- Contenu injecté par JS -->
+    </div>
+
+    <div class="debug-info">
+        Mode Démo : Toutes les cases sont jouables.
+    </div>
+
+    <script>
+        // --- DONNÉES PÉDAGOGIQUES ---
+        const adventData = [
+            /* MODIFICATION ICI : Ajout de l'indice h.... */
+            { day: 1, riddle: "Quand une IA invente une information fausse avec assurance, on dit qu'elle fait une h....", accepted: ["hallucination", "erreur", "faute"], recommendation: "L'IA peut 'halluciner' et présenter des faits faux comme étant réels. Vérifie toujours tes sources !" },
+            /* MODIFICATION ICI : Mise à jour de la recommandation */
+            { day: 2, riddle: "Nom, adresse, téléphone... Ce sont des données ... qu'il ne faut pas donner à l'IA.", accepted: ["personnelles", "privees", "privées", "sensibles"], recommendation: "Elles peuvent être utilisées pour améliorer le modèle, selon les paramètres et le service. Donc mieux vaut ne jamais écrire de choses trop personnelles." },
+            { day: 3, riddle: "En anglais, c'est le terme utilisé pour désigner la consigne ou la commande que tu écris aux outils d'IA génératives.", accepted: ["prompt", "prompts"], recommendation: "Un bon prompt donne le contexte, le rôle de l'IA et le format attendu. Plus c'est précis, mieux c'est !" },
+            { day: 4, riddle: "Utiliser l'IA pour réaliser des évaluations notées sans l'autorisation de ton professeur, c'est considéré comme de la F.....", accepted: ["fraude", "triche"], recommendation: "Dans le cadre scolaire, c'est officiellement de la fraude. L'IA doit être un outil d'aide à l'apprentissage, pas un moyen de fausser les résultats." },
+            { day: 5, riddle: "Comment appelle-t-on une vidéo truquée par IA où l'on remplace le visage d'une personne ?", accepted: ["deepfake", "deep fake", "trucage"], recommendation: "Les deepfakes peuvent être utilisés pour manipuler l'opinion ou harceler. Sois vigilant face aux vidéos chocs." },
+            { day: 6, riddle: "Si l'IA reproduit des stéréotypes racistes ou sexistes appris des humains, on dit qu'elle a des...", accepted: ["biais", "prejuges", "préjugés"], recommendation: "L'IA apprend sur internet, qui contient les défauts de notre société. Elle n'est pas toujours neutre." },
+            { day: 7, riddle: "L'IA peut imiter des émotions, mais elle n'a pas de ... (la petite voix dans ta tête).", accepted: ["conscience", "ame", "âme", "sentiments", "coeur"], recommendation: "Ne t'attache pas émotionnellement à un chatbot. C'est un simulateur de conversation, pas un ami." },
+            { day: 8, riddle: "Contrairement à Wikipédia, les IA génératives ont souvent du mal à citer correctement leurs...", accepted: ["sources", "références", "liens"], recommendation: "Une IA génère du texte mot à mot, elle ne 'copie' pas un article. Elle peut inventer des sources qui n'existent pas." },
+            /* MODIFICATION ICI : Mise à jour de la recommandation pour l'âge */
+            { day: 9, riddle: "Quel est l'âge minimum requis (en chiffres) pour utiliser ChatGPT et la plupart des IA ?", accepted: ["13", "13 ans", "treize"], recommendation: "Les conditions d’utilisation indiquent souvent ‘à partir de 13 ans’ (parfois avec accord des parents)." },
+            { day: 10, riddle: "Une question simple à un outil d'IA générative comme Gemini consomme environ ... fois plus d'énergie qu'une recherche traditionnelle.", accepted: ["10", "dix", "10x"], recommendation: "Générer du mot à mot demande beaucoup plus de puissance de calcul qu'une simple recherche d'index. À utiliser à bon escient !" },
+            { day: 11, riddle: "Je suis la « recette » informatique qui décide quelle vidéo te montrer sur TikTok pour que tu restes connecté.", accepted: ["algorithme", "algo"], recommendation: "Ces IA veulent capter ton attention (temps de cerveau). Fixe-toi des limites de temps pour ne pas te faire piéger !" },
+            { day: 12, riddle: "Les IA s'entraînent sur des images d'artistes sans demander, cela pose un problème de ... d'auteur.", accepted: ["droit", "droits", "copyright"], recommendation: "C'est un grand débat juridique actuel. Respecter les artistes, c'est important." },
+            { day: 13, riddle: "Sans Internet, une IA ne connaît pas l'actualité récente car elle est limitée aux données de son...", accepted: ["entrainement", "entraînement", "apprentissage"], recommendation: "C'est comme un livre d'histoire imprimé en 2021 : il ne peut pas te raconter ce qui s'est passé hier !" },
+            { day: 14, riddle: "Dire 'Bonjour' aux outils d'IA génératives c'est sympa, mais est-ce *obligatoire* pour qu'elle fonctionne ?", accepted: ["non", "jamais", "pas du tout"], recommendation: "L'IA est un robot sans égo. La politesse ne change rien au code, mais c'est une bonne habitude humaine !" },
+            { day: 15, riddle: "Les data centers des IA consomment énormément d'eau et d'...", accepted: ["electricite", "électricité", "énergie", "energie"], recommendation: "Chaque requête a un coût écologique. N'utilise l'IA que quand c'est vraiment utile." },
+            { day: 16, riddle: "L'IA ne doit pas te remplacer. Tu es le pilote, elle est ton...", accepted: ["copilote", "co-pilote", "assistant", "outil"], recommendation: "Garde le contrôle. C'est ton esprit critique qui valide le travail final." },
+            /* MODIFICATION ICI : Question 17 reformulée */
+            { day: 17, riddle: "Si tu as utilisé une IA générative pour faire ton exposé, la règle d’honnêteté est de le … à ton professeur / dans ton exposé.", accepted: ["dire", "signaler", "mentionner", "preciser", "préciser", "indiquer", "avouer"], recommendation: "Ne fais pas passer le travail de la machine pour le tien. L'honnêteté intellectuelle est une grande qualité !" },
+            { day: 18, riddle: "Face à une info donnée par l'IA, ta meilleure arme pour ne pas être trompé est ton ... critique.", accepted: ["esprit", "jugement", "sens"], recommendation: "Ne crois jamais sur parole. Ton cerveau est irremplaçable pour vérifier la vérité." },
+            
+            // --- NOUVELLES CASES 19-25 ---
+            { day: 19, riddle: "Vrai ou Faux : L'histoire de l'Intelligence Artificielle a commencé en 2023 avec la sortie de ChatGPT.", accepted: ["faux", "non"], recommendation: "L'IA est une discipline née dans les années 1950, notamment avec les travaux d'Alan Turing. C'est une vieille science !" },
+            { day: 20, riddle: "Est-ce une bonne idée de raconter ses secrets intimes ou ses problèmes de santé à une IA ?", accepted: ["non", "jamais", "mauvaise idée"], recommendation: "L'IA n'est pas tenue au secret médical et n'a pas d'empathie réelle. Tes confidences peuvent être stockées." },
+            { day: 21, riddle: "Est-ce que les conversations que tu as avec une IA générative peuvent servir à l'entraîner ?", accepted: ["oui", "vrai"], recommendation: "Oui ! C'est souvent écrit dans les conditions d'utilisation. Des humains peuvent même relire tes messages pour corriger l'IA." },
+            { day: 22, riddle: "Pour protéger tes données, il est souvent préférable d'utiliser des outils d'IA générative sans créer de...", accepted: ["compte", "profil", "login"], recommendation: "L'accès 'invité' ou sans connexion limite le profilage publicitaire et la collecte de données personnelles associées à ton nom." },
+            { day: 23, riddle: "Si tu laisses toujours l'IA choisir ou écrire à ta place, tu risques de perdre ton...", accepted: ["autonomie", "indépendance", "independance", "libre arbitre"], recommendation: "L'IA est un assistant, pas un remplaçant. Si tu ne fais plus rien par toi-même, tu deviens dépendant de la machine." },
+            { day: 24, riddle: "Je manipule très bien les mots, mais je ne comprends pas le ... profond de ce que je dis. Je ne fais que des statistiques.", accepted: ["sens", "signification"], recommendation: "Une IA générative est un 'perroquet stochastique'. Elle prédit le mot suivant le plus probable sans comprendre le monde comme un humain." },
+            { day: 25, riddle: "Le danger n'est pas que l'IA soit comme Terminator, mais que tu lui fasses une confiance aveugle. Elle ne doit jamais remplacer ta propre...", accepted: ["réflexion", "reflexion", "pensée", "pensee"], recommendation: "Joyeux Noël ! Ton plus beau cadeau, c'est ton intelligence. Garde toujours ton esprit critique et protège tes données face aux machines !" }
+        ];
+
+        // On ajoute les propriétés de suivi à chaque case
+        adventData.forEach(d => {
+            d.solved = false;   // Gagné (cadeau)
+            d.attempts = 0;     // Compteur d'essais
+        });
+
+        const calendarContainer = document.getElementById('calendar');
+        const currentDate = 25; // Mode démo
+
+        // --- GÉNÉRATION DU DOM ---
+        adventData.forEach(item => {
+            const scene = document.createElement('div');
+            scene.className = 'day-scene';
+            
+            const isLocked = item.day > currentDate;
+            if (isLocked) {
+                scene.classList.add('locked');
+                scene.title = `Revenez le ${item.day} décembre !`;
+            }
+
+            scene.innerHTML = `
+                <div class="day-card">
+                    <div class="card-face card-front">
+                        <div class="stamp-inner">
+                            <span class="day-number">${item.day}</span>
+                            <span class="month-label">DÉC</span>
+                        </div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="riddle-content">
+                            <p class="riddle-text">"${item.riddle}"</p>
+                        </div>
+                        <div class="answer-area" id="area-${item.day}">
+                            <input type="text" class="answer-input" id="input-${item.day}" placeholder="Ta réponse..." autocomplete="off">
+                            <button class="check-btn" onclick="checkAnswer(event, ${item.day})">Valider</button>
+                        </div>
+                        <div class="success-container" id="success-${item.day}">
+                            <div class="gift-icon" id="icon-${item.day}">🎁</div>
+                            <div class="fail-text" id="fail-msg-${item.day}" style="display:none"></div>
+                            <div class="recommendation-box">
+                                <span class="reco-title">💡 Le conseil du jour :</span>
+                                ${item.recommendation}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            scene.addEventListener('click', function(e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+                if (!isLocked) {
+                    this.classList.toggle('flipped');
+                } else {
+                    alert("Patience... Ce n'est pas encore le jour J ! 🎅");
+                }
+            });
+
+            calendarContainer.appendChild(scene);
+        });
+
+        // --- LOGIQUE DE VÉRIFICATION ---
+        window.checkAnswer = function(event, id) {
+            event.stopPropagation();
+            
+            const input = document.getElementById(`input-${id}`);
+            const area = document.getElementById(`area-${id}`);
+            const successDiv = document.getElementById(`success-${id}`);
+            const iconDiv = document.getElementById(`icon-${id}`);
+            const failMsgDiv = document.getElementById(`fail-msg-${id}`);
+            
+            const userVal = input.value.trim().toLowerCase();
+            const dayData = adventData.find(d => d.day === id);
+            
+            const cleanUserVal = userVal.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            
+            const isCorrect = dayData.accepted.some(ans => {
+                const cleanAns = ans.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                return cleanUserVal === cleanAns;
+            });
+
+            if (isCorrect) {
+                // VICTOIRE
+                area.style.display = 'none';
+                successDiv.style.display = 'flex';
+                // Marquer comme résolu pour le score
+                dayData.solved = true;
+                triggerConfetti(event.target);
+            } else {
+                // ÉCHEC
+                dayData.attempts++;
+                
+                if (dayData.attempts >= 3) {
+                    // 3ème échec : On donne la réponse
+                    area.style.display = 'none';
+                    successDiv.style.display = 'flex';
+                    
+                    // On change l'icône et on affiche la réponse
+                    iconDiv.innerHTML = "❌"; // Pas de cadeau
+                    failMsgDiv.style.display = "block";
+                    // On affiche la première réponse acceptée en majuscule
+                    const bonneReponse = dayData.accepted[0].charAt(0).toUpperCase() + dayData.accepted[0].slice(1);
+                    failMsgDiv.innerHTML = `La réponse était : <br><u>${bonneReponse}</u>`;
+                    
+                    // dayData.solved reste false, donc pas de point
+                } else {
+                    // Erreur simple (essais 1 et 2)
+                    input.classList.add('error');
+                    
+                    // Petit indice visuel dans le placeholder si c'est la dernière chance
+                    if (dayData.attempts === 2) {
+                        input.value = "";
+                        input.placeholder = "Dernière chance !";
+                    }
+                    
+                    setTimeout(() => input.classList.remove('error'), 500);
+                }
+            }
+        };
+
+        // --- GESTION DU PROFIL FINAL ---
+        window.showFinalProfile = function() {
+            const profileSection = document.getElementById('final-profile');
+            const score = adventData.filter(d => d.solved).length;
+            const total = adventData.length;
+            
+            let title = "";
+            let description = "";
+            let emoji = "";
+
+            // Définition des profils (Ajustés pour 25 questions)
+            if (score <= 8) {
+                title = "Apprenti Curieux";
+                emoji = "🌱";
+                description = "Tu découvres le monde de l'IA. C'est un bon début ! Tu as compris que c'est un outil fascinant, mais il te reste des pièges à déjouer. Continue à te poser des questions !";
+            } else if (score <= 20) {
+                title = "Utilisateur Éclairé";
+                emoji = "💡";
+                description = "Bravo ! Tu as de bons réflexes. Tu sais que l'IA est un outil utile mais imparfait. Tu ne te laisses pas avoir par les hallucinations et tu protèges tes données.";
+            } else {
+                title = "Maître de l'Esprit Critique";
+                emoji = "🛡️";
+                description = "Impressionnant ! Tu es un véritable expert. Tu maîtrises l'art du prompt, tu connais les limites de la machine et tu sais que ton cerveau reste le meilleur outil. L'IA est ton copilote, mais c'est toi qui tiens le volant !";
+            }
+
+            profileSection.innerHTML = `
+                <div class="profile-title">${emoji} ${title} ${emoji}</div>
+                <div class="score-display">Cadeaux récoltés : ${score} / ${total}</div>
+                <div class="profile-description">${description}</div>
+                <div class="final-recommendation">
+                    "N'oublie jamais : L'IA est un outil puissant, mais ton cerveau reste le seul capitaine à bord. Garde toujours ton esprit critique allumé et reste curieux !"
+                </div>
+            `;
+            
+            // Afficher la section
+            profileSection.style.display = 'block';
+            
+            // Scroll doux vers le résultat
+            profileSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Pluie de confettis si le score est bon
+            if (score > 8) {
+                for(let k=0; k<5; k++) {
+                    setTimeout(() => triggerConfetti(profileSection), k*200);
+                }
+            }
+
+            // Message sonore "Père Noël"
+            if ('speechSynthesis' in window) {
+                // Pour s'assurer que les voix sont chargées (fix pour Chrome)
+                const speakSanta = () => {
+                    // Annuler toute lecture en cours pour éviter les superpositions
+                    window.speechSynthesis.cancel();
+
+                    const message = "Bravo pour ta participation ! Maintenant, découvre ton profil !";
+                    const utterance = new SpeechSynthesisUtterance(message);
+                    utterance.lang = 'fr-FR';
+                    
+                    const voices = window.speechSynthesis.getVoices();
+                    
+                    // 1. Chercher une voix d'homme spécifique (Thomas, Nicolas, Google Français, ou tag "male")
+                    const maleVoice = voices.find(v => 
+                        v.lang.includes('fr') && 
+                        (v.name.includes('Thomas') || v.name.includes('Nicolas') || v.name.includes('Google Français') || v.name.toLowerCase().includes('male'))
+                    );
+
+                    if (maleVoice) {
+                        // Si on trouve une vraie voix d'homme
+                        utterance.voice = maleVoice;
+                        utterance.pitch = 0.8; // On la rend juste un peu plus grave et chaleureuse
+                        utterance.rate = 0.9;
+                    } else {
+                        // Si on ne trouve que la voix par défaut (souvent féminine)
+                        // On baisse beaucoup le pitch pour simuler une voix d'homme
+                        utterance.pitch = 0.1; 
+                        utterance.rate = 0.9;
+                    }
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                if (window.speechSynthesis.getVoices().length === 0) {
+                    window.speechSynthesis.onvoiceschanged = speakSanta;
+                } else {
+                    speakSanta();
+                }
+            }
+        };
+
+        // Effet visuel
+        function triggerConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            for(let i=0; i<15; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '8px';
+                particle.style.height = '8px';
+                particle.style.background = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71'][Math.floor(Math.random()*4)];
+                
+                // Position aléatoire autour de l'élément cible
+                let startX, startY;
+                if(element.tagName === 'BUTTON') {
+                     startX = element.offsetLeft + element.offsetWidth / 2;
+                     startY = element.offsetTop + element.offsetHeight / 2;
+                } else {
+                    // Pour le profil final, on centre grossièrement
+                    startX = window.innerWidth / 2;
+                    startY = window.scrollY + window.innerHeight / 2;
+                }
+
+                particle.style.left = startX + 'px';
+                particle.style.top = startY + 'px';
+                
+                particle.style.transition = 'all 0.8s ease-out';
+                particle.style.borderRadius = '50%';
+                particle.style.zIndex = '9999';
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    const angle = Math.random() * 2 * Math.PI;
+                    const velocity = 100 + Math.random() * 100;
+                    const tx = Math.cos(angle) * velocity;
+                    const ty = Math.sin(angle) * velocity;
+                    particle.style.transform = `translate(${tx}px, ${ty}px) scale(0)`;
+                    particle.style.opacity = 0;
+                }, 10);
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        // --- EMOJIS FLOTTANTS ---
+        function createFloatingEmoji() {
+            const emojis = ['🎅', '🎄', '🎁', '❄️', '⛄', '🦌', '🔔', '🍪', '🤖', '💡'];
+            const emoji = document.createElement('div');
+            emoji.classList.add('floating-emoji');
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 20 + 20;
+            emoji.style.fontSize = size + 'px';
+            const duration = Math.random() * 5 + 5;
+            emoji.style.animationDuration = duration + 's';
+            emoji.style.opacity = Math.random() * 0.5 + 0.5;
+            document.body.appendChild(emoji);
+            setTimeout(() => { emoji.remove(); }, duration * 1000);
+        }
+        setInterval(createFloatingEmoji, 600);
+
+    </script>
+</body>
+</html>
